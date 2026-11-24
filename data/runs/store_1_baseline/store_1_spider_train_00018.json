@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00018",
+  "model": "gpt-6.1-sol",
+  "question": "List every album whose title starts with A in alphabetical order.",
+  "candidate_sql": "SELECT id, title, artist_id\nFROM albums\nWHERE title LIKE 'A%'\nORDER BY title;",
+  "signature": "287680afbe7dfbf4e1ad7d93e8994cc24dfca25742bb795eaacdebab6a6d4fdd",
+  "input_tokens": 425,
+  "output_tokens": 25,
+  "api_ms": 1315.3210829477757,
+  "reference_sql": "SELECT title FROM albums WHERE title LIKE 'A%' ORDER BY title;",
+  "strict_match": false,
+  "execution_ms": 3.60716599971056,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

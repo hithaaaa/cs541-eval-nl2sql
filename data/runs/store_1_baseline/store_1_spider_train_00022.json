@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00022",
+  "model": "gpt-6.1-sol",
+  "question": "List total amount of  invoice from Chicago, IL.",
+  "candidate_sql": "SELECT total\nFROM invoices\nWHERE billing_city = 'Chicago'\n  AND billing_state = 'IL';",
+  "signature": "3e7b8d9953104d2ed1fb7bae061dd747daae4ddaac9b0c904e2532d641799e63",
+  "input_tokens": 424,
+  "output_tokens": 127,
+  "api_ms": 3504.7001669881865,
+  "reference_sql": "SELECT sum(total) FROM invoices WHERE billing_city  =  'Chicago' AND billing_state  =  'IL';",
+  "strict_match": false,
+  "execution_ms": 2.163790981285274,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

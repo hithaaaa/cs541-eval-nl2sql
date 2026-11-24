@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00014",
+  "model": "gpt-6.1-sol",
+  "question": "List every album's title.",
+  "candidate_sql": "SELECT title\nFROM albums;",
+  "signature": "ac6ac9467f3a9a7d4b5557c8f79dd41554c8a3af90f96e563a990e42373d47c7",
+  "input_tokens": 419,
+  "output_tokens": 10,
+  "api_ms": 1774.3255000095814,
+  "reference_sql": "SELECT title FROM albums;",
+  "strict_match": true,
+  "execution_ms": 1.2925410410389304,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

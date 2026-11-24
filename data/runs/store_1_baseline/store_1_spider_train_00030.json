@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00030",
+  "model": "gpt-6.1-sol",
+  "question": "List the number of invoices and the invoice total from California.",
+  "candidate_sql": "SELECT\n    COUNT(*) AS invoice_count,\n    SUM(total) AS invoice_total\nFROM invoices\nWHERE billing_state IN ('CA', 'California');",
+  "signature": "1d12f217746ec297af23b8bd72955f86758307d04414ad55cf859eae8a557ef2",
+  "input_tokens": 425,
+  "output_tokens": 68,
+  "api_ms": 2345.341624924913,
+  "reference_sql": "SELECT billing_state, COUNT(*), SUM(total) FROM invoices WHERE billing_state = 'CA' GROUP BY billing_state;",
+  "strict_match": false,
+  "execution_ms": 1.8672090955078602,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

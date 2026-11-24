@@ -1,0 +1,135 @@
+id,model,question,candidate_sql,signature,input_tokens,output_tokens,api_ms,reference_sql,strict_match,execution_ms,error,review_note
+store_1_spider_train_00006,gpt-6.1-sol,Find out 5 customers who most recently purchased something. List customers' first and last name.,"SELECT c.first_name, c.last_name
+FROM customers AS c
+JOIN invoices AS i ON i.customer_id = c.id
+GROUP BY c.id, c.first_name, c.last_name
+ORDER BY MAX(CAST(i.invoice_date AS TIMESTAMP)) DESC, c.id
+LIMIT 5;",c08bebccbd4b2913e31e2d2de892637a94aea63f2201ac1805d9e23a61473b84,432,64,3780.9459579875693,"SELECT T1.first_name ,  T1.last_name FROM customers AS T1 JOIN invoices AS T2 ON T2.customer_id  =  T1.id ORDER BY T2.invoice_date DESC LIMIT 5;",True,2.774417051114142,,Potential distinction between five latest purchases and five distinct customers; current snapshot happens to return five distinct customers.
+store_1_spider_train_00090,gpt-6.1-sol,List title of albums have the number of tracks greater than 10.,"SELECT a.title
+FROM albums AS a
+JOIN tracks AS t ON t.album_id = a.id
+GROUP BY a.id, a.title
+HAVING COUNT(*) > 10;",4707d40a42ec317be6a397d71c3d5223461018294b627f8ea56f26ddafc5b01e,427,41,1839.3323329510167,"SELECT a.title FROM albums AS a JOIN tracks AS t ON a.id = t.album_id GROUP BY a.id, a.title HAVING COUNT(*) > 10;",True,1.4497919473797083,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00000,gpt-6.1-sol,A list of the top 5 countries by number of invoices. List country name and number of invoices.,"SELECT billing_country AS country, COUNT(*) AS number_of_invoices
+FROM invoices
+GROUP BY billing_country
+ORDER BY number_of_invoices DESC, country
+LIMIT 5;",ad6b2f9493eea65449810f5ed49921cb4bac1b74b87049a6612527d7ac98ac8a,434,40,2021.0843329550698,"SELECT billing_country ,  COUNT(*) FROM invoices GROUP BY billing_country ORDER BY count(*) DESC LIMIT 5;",False,6.105000036768615,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00106,gpt-6.1-sol,Find the name of tracks which are in Movies playlist but not in music playlist.,"SELECT DISTINCT t.name
+FROM tracks AS t
+JOIN playlist_tracks AS pt ON pt.track_id = t.id
+JOIN playlists AS p ON p.id = pt.playlist_id
+WHERE LOWER(p.name) = 'movies'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM playlist_tracks AS music_pt
+      JOIN playlists AS music_p ON music_p.id = music_pt.playlist_id
+      WHERE music_pt.track_id = t.id
+        AND LOWER(music_p.name) = 'music'
+  );",1d0f27034b0af37c31936bc7236149df1efe77a28d01f3b5e10f4387f58a1c59,429,108,3170.284292078577,SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Movies' EXCEPT SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Music',True,9.789832984097302,,Empty result expected: both Movies playlists contain zero tracks.
+store_1_spider_train_00022,gpt-6.1-sol,"List total amount of  invoice from Chicago, IL.","SELECT total
+FROM invoices
+WHERE billing_city = 'Chicago'
+  AND billing_state = 'IL';",3e7b8d9953104d2ed1fb7bae061dd747daae4ddaac9b0c904e2532d641799e63,424,127,3504.7001669881865,SELECT sum(total) FROM invoices WHERE billing_city  =  'Chicago' AND billing_state  =  'IL';,False,2.163790981285274,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00036,gpt-6.1-sol,Eduardo Martins is a customer at which company?,"SELECT company
+FROM customers
+WHERE first_name = 'Eduardo'
+  AND last_name = 'Martins';",2ef83393c4bce5dd3c51ebfa259fd351853bfc435453889812a4141287101c2f,422,27,1661.270665936172,SELECT company FROM customers WHERE first_name = 'Eduardo' AND last_name = 'Martins';,True,2.1068330388516188,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00016,gpt-6.1-sol,List every album ordered by album title in ascending order.,"SELECT id, title, artist_id
+FROM albums
+ORDER BY title ASC;",715a9e712905d26a01cc9d568fe45acc0c2f470302609237768d1274aae37eeb,424,20,1790.8076250459999,SELECT title FROM albums ORDER BY title;,False,3.746083937585354,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00014,gpt-6.1-sol,List every album's title.,"SELECT title
+FROM albums;",ac6ac9467f3a9a7d4b5557c8f79dd41554c8a3af90f96e563a990e42373d47c7,419,10,1774.3255000095814,SELECT title FROM albums;,True,1.2925410410389304,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00020,gpt-6.1-sol,List the customers first and last name of 10 least expensive invoices.,"SELECT c.first_name, c.last_name
+FROM invoices AS i
+JOIN customers AS c ON c.id = i.customer_id
+ORDER BY i.total ASC, i.id ASC
+LIMIT 10;",0ec0c81204a507d687161b2a9a1279b3fb8158bdaa35ac76d8096b89986a234b,427,44,2145.3022500500083,"SELECT T1.first_name ,  T1.last_name FROM customers AS T1 JOIN invoices AS T2 ON T2.customer_id  =  T1.id ORDER BY total LIMIT 10;",False,4.302582936361432,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00100,gpt-6.1-sol,List the name of playlist which has number of tracks greater than 100.,"SELECT p.name
+FROM playlists AS p
+JOIN playlist_tracks AS pt ON pt.playlist_id = p.id
+GROUP BY p.id, p.name
+HAVING COUNT(*) > 100;",48deecc9d623ca6a0684cf2798ecd2e5e05066a83c1f1f5d4d77b33038ad944f,428,43,2033.7446249322966,"SELECT p.name FROM playlist_tracks AS pt JOIN playlists AS p ON p.id = pt.playlist_id GROUP BY p.id, p.name HAVING COUNT(pt.track_id) > 100;",True,7.877041934989393,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00002,gpt-6.1-sol,A list of the top 8 countries by gross/total invoice size. List country name and gross invoice size.,"SELECT
+    billing_country AS country,
+    SUM(total) AS gross_invoice_size
+FROM invoices
+GROUP BY billing_country
+ORDER BY gross_invoice_size DESC, country
+LIMIT 8;",ae11db8e5c085834a24bd7728a099bb32bc03b35b4d8ff7cc63bfbde39294dfc,436,42,1755.240667029284,"SELECT billing_country ,  SUM(total) FROM invoices GROUP BY billing_country ORDER BY SUM(total) DESC LIMIT 8;",True,2.1385420113801956,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00108,gpt-6.1-sol,Find the name of tracks which are in both Movies and music playlists.,"SELECT DISTINCT t.name
+FROM tracks AS t
+WHERE EXISTS (
+    SELECT 1
+    FROM playlist_tracks AS pt
+    JOIN playlists AS p ON p.id = pt.playlist_id
+    WHERE pt.track_id = t.id
+      AND LOWER(p.name) = 'movies'
+)
+AND EXISTS (
+    SELECT 1
+    FROM playlist_tracks AS pt
+    JOIN playlists AS p ON p.id = pt.playlist_id
+    WHERE pt.track_id = t.id
+      AND LOWER(p.name) = 'music'
+);",54d2f8c87c535b57a5d0291ee6ea55868f3134ba07ccfcb9875c2d8501355bde,427,112,2721.9836249714717,SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Movies' INTERSECT SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Music',True,7.584625040180981,,Empty result expected: both Movies playlists contain zero tracks.
+store_1_spider_train_00024,gpt-6.1-sol,"List the number of invoices from Chicago, IL.","SELECT COUNT(*) AS invoice_count
+FROM invoices
+WHERE billing_city = 'Chicago'
+  AND billing_state = 'IL';",b3a33ebcc54e13293b1f88836612d61fe78ca6d7526462e34c3cec37f82f814e,423,29,1589.80125002563,SELECT COUNT(*) FROM invoices WHERE billing_city  =  'Chicago' AND billing_state  =  'IL';,True,0.5307910032570362,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00038,gpt-6.1-sol,What is Astrid Gruber's email and phone number?,"SELECT email, phone
+FROM customers
+WHERE first_name = 'Astrid'
+  AND last_name = 'Gruber';",c74ac58c21cce8152f8cfc84ca15b1461303f7189405237240fb36767d2be45a,425,29,1752.95129197184,"SELECT email ,  phone FROM customers WHERE first_name = 'Astrid' AND last_name = 'Gruber';",True,2.9025840340182185,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00018,gpt-6.1-sol,List every album whose title starts with A in alphabetical order.,"SELECT id, title, artist_id
+FROM albums
+WHERE title LIKE 'A%'
+ORDER BY title;",287680afbe7dfbf4e1ad7d93e8994cc24dfca25742bb795eaacdebab6a6d4fdd,425,25,1315.3210829477757,SELECT title FROM albums WHERE title LIKE 'A%' ORDER BY title;,False,3.60716599971056,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00074,gpt-6.1-sol,List all media types.,"SELECT id, name
+FROM media_types;",cede6f79143b197fcd074f971dd971160b6763e0c0a692102ee0458f2166a1b1,418,13,1376.553750014864,SELECT name FROM media_types;,False,0.9356669615954161,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00032,gpt-6.1-sol,List Aerosmith's albums.,"SELECT a.title
+FROM albums AS a
+JOIN artists AS ar ON a.artist_id = ar.id
+WHERE ar.name = 'Aerosmith'
+ORDER BY a.title;",456e1d0773cca34686bfd3c0498679aa03f3146176c0ec00666240f88670f8de,419,39,1755.4760000202805,SELECT T1.title FROM albums AS T1 JOIN artists AS T2 ON  T1.artist_id = T2.id WHERE T2.name = 'Aerosmith';,True,1.685541938059032,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00004,gpt-6.1-sol,A list of the top 10 countries by average invoice size. List country name and average invoice size.,"SELECT
+    billing_country AS country,
+    AVG(total) AS average_invoice_size
+FROM invoices
+GROUP BY billing_country
+ORDER BY average_invoice_size DESC, country
+LIMIT 10;",b80513e3ffe77d04faec9fe04c5cec45ce28aa661ee0385592822b7ce978e65f,434,42,1710.2763339644298,"SELECT billing_country ,  AVG(total) FROM invoices GROUP BY billing_country ORDER BY AVG(total) DESC LIMIT 10;",True,3.0517090344801545,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00030,gpt-6.1-sol,List the number of invoices and the invoice total from California.,"SELECT
+    COUNT(*) AS invoice_count,
+    SUM(total) AS invoice_total
+FROM invoices
+WHERE billing_state IN ('CA', 'California');",1d12f217746ec297af23b8bd72955f86758307d04414ad55cf859eae8a557ef2,425,68,2345.341624924913,"SELECT billing_state, COUNT(*), SUM(total) FROM invoices WHERE billing_state = 'CA' GROUP BY billing_state;",False,1.8672090955078602,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00044,gpt-6.1-sol,What country does Roberto Almeida live?,"SELECT country
+FROM customers
+WHERE first_name = 'Roberto'
+  AND last_name = 'Almeida';",5b783120a019e7231604c6a1e7572d6ddd8911c5031b9232ede6fa1645bc9538,420,27,1669.8736659018323,SELECT country FROM customers WHERE first_name = 'Roberto' AND last_name = 'Almeida';,True,2.97933304682374,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00062,gpt-6.1-sol,Who is the youngest employee in the company? List employee's first and last name.,"SELECT first_name, last_name
+FROM employees
+WHERE TRY_CAST(birth_date AS DATE) = (
+    SELECT MAX(TRY_CAST(birth_date AS DATE))
+    FROM employees
+);",5169ce46e79e8862ba6eee6b0738f73075b88db2dcb211ebb8922186dccd131a,430,42,2070.9409170085564,"SELECT first_name , last_name FROM employees ORDER BY birth_date DESC LIMIT 1;",True,6.66479195933789,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00076,gpt-6.1-sol,List all different genre types.,"SELECT DISTINCT name
+FROM genres
+ORDER BY name;",1152e7cbe4843ff391c81766493a93e16c3befef0f5f77e84e75219e673c9d96,419,15,1600.0562079716474,SELECT DISTINCT name FROM genres;,True,1.9545420072972775,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00034,gpt-6.1-sol,How many albums does Billy Cobham has?,"SELECT COUNT(*) AS album_count
+FROM albums
+JOIN artists ON albums.artist_id = artists.id
+WHERE artists.name = 'Billy Cobham';",8a3187beee21b483627d85afb700666249be331cbe49865bc8d3290e2b898d27,422,33,1710.8239999506623,SELECT count(*) FROM albums AS T1 JOIN artists AS T2 ON  T1.artist_id = T2.id WHERE T2.name = 'Billy Cobham';,True,1.940332935191691,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00008,gpt-6.1-sol,Find out the top 10 customers by total number of orders. List customers' first and last name and the number of total orders.,"SELECT
+    c.first_name,
+    c.last_name,
+    COUNT(i.id) AS total_orders
+FROM customers AS c
+LEFT JOIN invoices AS i ON i.customer_id = c.id
+GROUP BY c.id, c.first_name, c.last_name
+ORDER BY total_orders DESC, c.id
+LIMIT 10;",32a1b5b273cf8a1917a77dad74ec248ba841f76e4d9628004c4dfc8364d1f395,440,69,2086.7125421063974,"SELECT c.first_name, c.last_name, COUNT(*) AS total_orders FROM customers AS c JOIN invoices AS i ON i.customer_id = c.id GROUP BY c.id, c.first_name, c.last_name ORDER BY total_orders DESC, c.id ASC LIMIT 10;",True,2.8300409903749824,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+store_1_spider_train_00040,gpt-6.1-sol,How many customers live in Prague city?,"SELECT COUNT(*) AS customer_count
+FROM customers
+WHERE city = 'Prague';",8653fa08df06dd64a50107aa5dc531891253252a5349e109291189e068d043a6,421,21,1557.9312919871882,SELECT count(*) FROM customers WHERE city = 'Prague';,True,1.0027909884229302,,"SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."

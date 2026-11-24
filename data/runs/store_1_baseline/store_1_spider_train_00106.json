@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00106",
+  "model": "gpt-6.1-sol",
+  "question": "Find the name of tracks which are in Movies playlist but not in music playlist.",
+  "candidate_sql": "SELECT DISTINCT t.name\nFROM tracks AS t\nJOIN playlist_tracks AS pt ON pt.track_id = t.id\nJOIN playlists AS p ON p.id = pt.playlist_id\nWHERE LOWER(p.name) = 'movies'\n  AND NOT EXISTS (\n      SELECT 1\n      FROM playlist_tracks AS music_pt\n      JOIN playlists AS music_p ON music_p.id = music_pt.playlist_id\n      WHERE music_pt.track_id = t.id\n        AND LOWER(music_p.name) = 'music'\n  );",
+  "signature": "1d0f27034b0af37c31936bc7236149df1efe77a28d01f3b5e10f4387f58a1c59",
+  "input_tokens": 429,
+  "output_tokens": 108,
+  "api_ms": 3170.284292078577,
+  "reference_sql": "SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Movies' EXCEPT SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Music'",
+  "strict_match": true,
+  "execution_ms": 9.789832984097302,
+  "error": "",
+  "review_note": "Empty result expected: both Movies playlists contain zero tracks."
+}

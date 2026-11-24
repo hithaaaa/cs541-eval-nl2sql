@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00008",
+  "model": "gpt-6.1-sol",
+  "question": "Find out the top 10 customers by total number of orders. List customers' first and last name and the number of total orders.",
+  "candidate_sql": "SELECT\n    c.first_name,\n    c.last_name,\n    COUNT(i.id) AS total_orders\nFROM customers AS c\nLEFT JOIN invoices AS i ON i.customer_id = c.id\nGROUP BY c.id, c.first_name, c.last_name\nORDER BY total_orders DESC, c.id\nLIMIT 10;",
+  "signature": "32a1b5b273cf8a1917a77dad74ec248ba841f76e4d9628004c4dfc8364d1f395",
+  "input_tokens": 440,
+  "output_tokens": 69,
+  "api_ms": 2086.7125421063974,
+  "reference_sql": "SELECT c.first_name, c.last_name, COUNT(*) AS total_orders FROM customers AS c JOIN invoices AS i ON i.customer_id = c.id GROUP BY c.id, c.first_name, c.last_name ORDER BY total_orders DESC, c.id ASC LIMIT 10;",
+  "strict_match": true,
+  "execution_ms": 2.8300409903749824,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

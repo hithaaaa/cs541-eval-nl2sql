@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00006",
+  "model": "gpt-6.1-sol",
+  "question": "Find out 5 customers who most recently purchased something. List customers' first and last name.",
+  "candidate_sql": "SELECT c.first_name, c.last_name\nFROM customers AS c\nJOIN invoices AS i ON i.customer_id = c.id\nGROUP BY c.id, c.first_name, c.last_name\nORDER BY MAX(CAST(i.invoice_date AS TIMESTAMP)) DESC, c.id\nLIMIT 5;",
+  "signature": "c08bebccbd4b2913e31e2d2de892637a94aea63f2201ac1805d9e23a61473b84",
+  "input_tokens": 432,
+  "output_tokens": 64,
+  "api_ms": 3780.9459579875693,
+  "reference_sql": "SELECT T1.first_name ,  T1.last_name FROM customers AS T1 JOIN invoices AS T2 ON T2.customer_id  =  T1.id ORDER BY T2.invoice_date DESC LIMIT 5;",
+  "strict_match": true,
+  "execution_ms": 2.774417051114142,
+  "error": "",
+  "review_note": "Potential distinction between five latest purchases and five distinct customers; current snapshot happens to return five distinct customers."
+}

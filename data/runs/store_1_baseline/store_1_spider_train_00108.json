@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00108",
+  "model": "gpt-6.1-sol",
+  "question": "Find the name of tracks which are in both Movies and music playlists.",
+  "candidate_sql": "SELECT DISTINCT t.name\nFROM tracks AS t\nWHERE EXISTS (\n    SELECT 1\n    FROM playlist_tracks AS pt\n    JOIN playlists AS p ON p.id = pt.playlist_id\n    WHERE pt.track_id = t.id\n      AND LOWER(p.name) = 'movies'\n)\nAND EXISTS (\n    SELECT 1\n    FROM playlist_tracks AS pt\n    JOIN playlists AS p ON p.id = pt.playlist_id\n    WHERE pt.track_id = t.id\n      AND LOWER(p.name) = 'music'\n);",
+  "signature": "54d2f8c87c535b57a5d0291ee6ea55868f3134ba07ccfcb9875c2d8501355bde",
+  "input_tokens": 427,
+  "output_tokens": 112,
+  "api_ms": 2721.9836249714717,
+  "reference_sql": "SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Movies' INTERSECT SELECT T1.name FROM tracks AS T1 JOIN playlist_tracks AS T2 ON T1.id  =  T2.track_id JOIN playlists AS T3 ON T2.playlist_id  =  T3.id WHERE T3.name  =  'Music'",
+  "strict_match": true,
+  "execution_ms": 7.584625040180981,
+  "error": "",
+  "review_note": "Empty result expected: both Movies playlists contain zero tracks."
+}

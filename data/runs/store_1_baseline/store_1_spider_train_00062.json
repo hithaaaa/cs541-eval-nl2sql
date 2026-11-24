@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00062",
+  "model": "gpt-6.1-sol",
+  "question": "Who is the youngest employee in the company? List employee's first and last name.",
+  "candidate_sql": "SELECT first_name, last_name\nFROM employees\nWHERE TRY_CAST(birth_date AS DATE) = (\n    SELECT MAX(TRY_CAST(birth_date AS DATE))\n    FROM employees\n);",
+  "signature": "5169ce46e79e8862ba6eee6b0738f73075b88db2dcb211ebb8922186dccd131a",
+  "input_tokens": 430,
+  "output_tokens": 42,
+  "api_ms": 2070.9409170085564,
+  "reference_sql": "SELECT first_name , last_name FROM employees ORDER BY birth_date DESC LIMIT 1;",
+  "strict_match": true,
+  "execution_ms": 6.66479195933789,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

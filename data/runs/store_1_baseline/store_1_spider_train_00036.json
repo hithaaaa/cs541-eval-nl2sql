@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00036",
+  "model": "gpt-6.1-sol",
+  "question": "Eduardo Martins is a customer at which company?",
+  "candidate_sql": "SELECT company\nFROM customers\nWHERE first_name = 'Eduardo'\n  AND last_name = 'Martins';",
+  "signature": "2ef83393c4bce5dd3c51ebfa259fd351853bfc435453889812a4141287101c2f",
+  "input_tokens": 422,
+  "output_tokens": 27,
+  "api_ms": 1661.270665936172,
+  "reference_sql": "SELECT company FROM customers WHERE first_name = 'Eduardo' AND last_name = 'Martins';",
+  "strict_match": true,
+  "execution_ms": 2.1068330388516188,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00020",
+  "model": "gpt-6.1-sol",
+  "question": "List the customers first and last name of 10 least expensive invoices.",
+  "candidate_sql": "SELECT c.first_name, c.last_name\nFROM invoices AS i\nJOIN customers AS c ON c.id = i.customer_id\nORDER BY i.total ASC, i.id ASC\nLIMIT 10;",
+  "signature": "0ec0c81204a507d687161b2a9a1279b3fb8158bdaa35ac76d8096b89986a234b",
+  "input_tokens": 427,
+  "output_tokens": 44,
+  "api_ms": 2145.3022500500083,
+  "reference_sql": "SELECT T1.first_name ,  T1.last_name FROM customers AS T1 JOIN invoices AS T2 ON T2.customer_id  =  T1.id ORDER BY total LIMIT 10;",
+  "strict_match": false,
+  "execution_ms": 4.302582936361432,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

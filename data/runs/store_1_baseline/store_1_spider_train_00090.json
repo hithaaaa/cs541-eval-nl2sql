@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00090",
+  "model": "gpt-6.1-sol",
+  "question": "List title of albums have the number of tracks greater than 10.",
+  "candidate_sql": "SELECT a.title\nFROM albums AS a\nJOIN tracks AS t ON t.album_id = a.id\nGROUP BY a.id, a.title\nHAVING COUNT(*) > 10;",
+  "signature": "4707d40a42ec317be6a397d71c3d5223461018294b627f8ea56f26ddafc5b01e",
+  "input_tokens": 427,
+  "output_tokens": 41,
+  "api_ms": 1839.3323329510167,
+  "reference_sql": "SELECT a.title FROM albums AS a JOIN tracks AS t ON a.id = t.album_id GROUP BY a.id, a.title HAVING COUNT(*) > 10;",
+  "strict_match": true,
+  "execution_ms": 1.4497919473797083,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

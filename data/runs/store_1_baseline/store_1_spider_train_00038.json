@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00038",
+  "model": "gpt-6.1-sol",
+  "question": "What is Astrid Gruber's email and phone number?",
+  "candidate_sql": "SELECT email, phone\nFROM customers\nWHERE first_name = 'Astrid'\n  AND last_name = 'Gruber';",
+  "signature": "c74ac58c21cce8152f8cfc84ca15b1461303f7189405237240fb36767d2be45a",
+  "input_tokens": 425,
+  "output_tokens": 29,
+  "api_ms": 1752.95129197184,
+  "reference_sql": "SELECT email ,  phone FROM customers WHERE first_name = 'Astrid' AND last_name = 'Gruber';",
+  "strict_match": true,
+  "execution_ms": 2.9025840340182185,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

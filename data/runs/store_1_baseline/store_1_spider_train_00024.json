@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00024",
+  "model": "gpt-6.1-sol",
+  "question": "List the number of invoices from Chicago, IL.",
+  "candidate_sql": "SELECT COUNT(*) AS invoice_count\nFROM invoices\nWHERE billing_city = 'Chicago'\n  AND billing_state = 'IL';",
+  "signature": "b3a33ebcc54e13293b1f88836612d61fe78ca6d7526462e34c3cec37f82f814e",
+  "input_tokens": 423,
+  "output_tokens": 29,
+  "api_ms": 1589.80125002563,
+  "reference_sql": "SELECT COUNT(*) FROM invoices WHERE billing_city  =  'Chicago' AND billing_state  =  'IL';",
+  "strict_match": true,
+  "execution_ms": 0.5307910032570362,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

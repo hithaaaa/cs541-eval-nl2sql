@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00004",
+  "model": "gpt-6.1-sol",
+  "question": "A list of the top 10 countries by average invoice size. List country name and average invoice size.",
+  "candidate_sql": "SELECT\n    billing_country AS country,\n    AVG(total) AS average_invoice_size\nFROM invoices\nGROUP BY billing_country\nORDER BY average_invoice_size DESC, country\nLIMIT 10;",
+  "signature": "b80513e3ffe77d04faec9fe04c5cec45ce28aa661ee0385592822b7ce978e65f",
+  "input_tokens": 434,
+  "output_tokens": 42,
+  "api_ms": 1710.2763339644298,
+  "reference_sql": "SELECT billing_country ,  AVG(total) FROM invoices GROUP BY billing_country ORDER BY AVG(total) DESC LIMIT 10;",
+  "strict_match": true,
+  "execution_ms": 3.0517090344801545,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

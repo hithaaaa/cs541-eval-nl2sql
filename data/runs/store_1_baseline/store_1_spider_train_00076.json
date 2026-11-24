@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00076",
+  "model": "gpt-6.1-sol",
+  "question": "List all different genre types.",
+  "candidate_sql": "SELECT DISTINCT name\nFROM genres\nORDER BY name;",
+  "signature": "1152e7cbe4843ff391c81766493a93e16c3befef0f5f77e84e75219e673c9d96",
+  "input_tokens": 419,
+  "output_tokens": 15,
+  "api_ms": 1600.0562079716474,
+  "reference_sql": "SELECT DISTINCT name FROM genres;",
+  "strict_match": true,
+  "execution_ms": 1.9545420072972775,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

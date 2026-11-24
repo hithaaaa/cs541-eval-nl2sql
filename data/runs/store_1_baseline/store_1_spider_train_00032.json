@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00032",
+  "model": "gpt-6.1-sol",
+  "question": "List Aerosmith's albums.",
+  "candidate_sql": "SELECT a.title\nFROM albums AS a\nJOIN artists AS ar ON a.artist_id = ar.id\nWHERE ar.name = 'Aerosmith'\nORDER BY a.title;",
+  "signature": "456e1d0773cca34686bfd3c0498679aa03f3146176c0ec00666240f88670f8de",
+  "input_tokens": 419,
+  "output_tokens": 39,
+  "api_ms": 1755.4760000202805,
+  "reference_sql": "SELECT T1.title FROM albums AS T1 JOIN artists AS T2 ON  T1.artist_id = T2.id WHERE T2.name = 'Aerosmith';",
+  "strict_match": true,
+  "execution_ms": 1.685541938059032,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

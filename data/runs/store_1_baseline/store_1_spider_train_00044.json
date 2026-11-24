@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00044",
+  "model": "gpt-6.1-sol",
+  "question": "What country does Roberto Almeida live?",
+  "candidate_sql": "SELECT country\nFROM customers\nWHERE first_name = 'Roberto'\n  AND last_name = 'Almeida';",
+  "signature": "5b783120a019e7231604c6a1e7572d6ddd8911c5031b9232ede6fa1645bc9538",
+  "input_tokens": 420,
+  "output_tokens": 27,
+  "api_ms": 1669.8736659018323,
+  "reference_sql": "SELECT country FROM customers WHERE first_name = 'Roberto' AND last_name = 'Almeida';",
+  "strict_match": true,
+  "execution_ms": 2.97933304682374,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

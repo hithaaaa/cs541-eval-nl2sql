@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00002",
+  "model": "gpt-6.1-sol",
+  "question": "A list of the top 8 countries by gross/total invoice size. List country name and gross invoice size.",
+  "candidate_sql": "SELECT\n    billing_country AS country,\n    SUM(total) AS gross_invoice_size\nFROM invoices\nGROUP BY billing_country\nORDER BY gross_invoice_size DESC, country\nLIMIT 8;",
+  "signature": "ae11db8e5c085834a24bd7728a099bb32bc03b35b4d8ff7cc63bfbde39294dfc",
+  "input_tokens": 436,
+  "output_tokens": 42,
+  "api_ms": 1755.240667029284,
+  "reference_sql": "SELECT billing_country ,  SUM(total) FROM invoices GROUP BY billing_country ORDER BY SUM(total) DESC LIMIT 8;",
+  "strict_match": true,
+  "execution_ms": 2.1385420113801956,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}

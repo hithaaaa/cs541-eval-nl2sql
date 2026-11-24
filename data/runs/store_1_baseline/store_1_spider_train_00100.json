@@ -1,0 +1,15 @@
+{
+  "id": "store_1_spider_train_00100",
+  "model": "gpt-6.1-sol",
+  "question": "List the name of playlist which has number of tracks greater than 100.",
+  "candidate_sql": "SELECT p.name\nFROM playlists AS p\nJOIN playlist_tracks AS pt ON pt.playlist_id = p.id\nGROUP BY p.id, p.name\nHAVING COUNT(*) > 100;",
+  "signature": "48deecc9d623ca6a0684cf2798ecd2e5e05066a83c1f1f5d4d77b33038ad944f",
+  "input_tokens": 428,
+  "output_tokens": 43,
+  "api_ms": 2033.7446249322966,
+  "reference_sql": "SELECT p.name FROM playlist_tracks AS pt JOIN playlists AS p ON p.id = pt.playlist_id GROUP BY p.id, p.name HAVING COUNT(pt.track_id) > 100;",
+  "strict_match": true,
+  "execution_ms": 7.877041934989393,
+  "error": "",
+  "review_note": "SQL checked against question, and adapted output matches original Spider reference on the supplied SQLite snapshot."
+}
