@@ -7,8 +7,8 @@ from pathlib import Path
 # Project paths
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data/raw/concert_singer.sqlite"
-QUESTIONS_PATH = ROOT / "data/examples/questions.jsonl"
-OUTPUT_PATH = ROOT / "data/examples/audit_results.csv"
+QUESTIONS_PATH = ROOT / "data/examples/golden_verified.jsonl"
+OUTPUT_PATH = ROOT / "data/examples/audit_verified.csv"
 
 
 def load_questions():

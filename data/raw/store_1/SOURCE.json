@@ -1,0 +1,10 @@
+{
+  "database_id": "store_1",
+  "dataset": "Spider 1.0",
+  "source": "https://yale-lily.github.io/spider",
+  "database_format": "SQLite",
+  "question_source": "Spider 1.0 train_spider.json",
+  "golden_pairs_file": "data/examples/store_1_golden_verified.jsonl",
+  "golden_pairs": 25,
+  "notes": "Reference SQL adapted for DuckDB compatibility where necessary. Original Spider SQL preserved in each record. All 25 queries passed SQLite-DuckDB execution comparison. Some questions have documented ambiguity; execution agreement alone does not establish semantic correctness."
+}
