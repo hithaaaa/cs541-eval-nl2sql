@@ -9,7 +9,7 @@ from typing import Any
 import duckdb
 from sqlglot import exp
 
-from .database import describe_schema
+from .database import describe_schema, get_table_names
 from .llm import OpenAIClient
 from .models import CheckRecord
 from .retrieval import retrieve, run_rule, validate_read_only_select
@@ -26,11 +26,13 @@ def verify_query(
     database_id: str = "concert_singer",
 ) -> dict[str, Any]:
     """Validate a query, run relevant checks, and return findings and a repair suggestion."""
-    query_tree, validation_error = validate_read_only_select(sql)
+    connection = duckdb.connect(str(database_path), read_only=True)
+    allowed_tables = get_table_names(connection)
+    query_tree, validation_error = validate_read_only_select(sql, allowed_tables)
     if validation_error:
+        connection.close()
         return _rejected_query_result(sql, validation_error)
 
-    connection = duckdb.connect(str(database_path), read_only=True)
     try:
         execution_result = _execute_candidate(connection, sql)
         matching_checks = retrieve(
@@ -65,6 +67,7 @@ def verify_query(
         sql,
         findings,
         api_client,
+        allowed_tables,
     )
 
     if findings:
@@ -152,6 +155,7 @@ def _suggest_correction_if_needed(
     sql: str,
     findings: list[dict[str, Any]],
     api_client: OpenAIClient,
+    allowed_tables: set[str],
 ) -> tuple[str | None, list[dict[str, Any]]]:
     """Ask the model for a fix when checks report issues and validate its SQL shape."""
     if not findings:
@@ -170,7 +174,7 @@ def _suggest_correction_if_needed(
         )
         return None, findings
 
-    _, validation_error = validate_read_only_select(suggested_sql)
+    _, validation_error = validate_read_only_select(suggested_sql, allowed_tables)
     if validation_error:
         findings.append(
             {

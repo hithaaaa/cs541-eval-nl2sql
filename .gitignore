@@ -4,3 +4,7 @@ __pycache__/
 *.egg-info/
 data/memory/generated_mistakes.jsonl
 data/memory/checks.jsonl
+.env
+.env.*
+.pytest_cache/
+!.env.example

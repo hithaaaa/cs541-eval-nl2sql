@@ -9,17 +9,13 @@ from typing import Any
 
 import duckdb
 
+from .database import get_table_names
 from .llm import OpenAIClient
 from .models import CheckRecord
-from .retrieval import run_rule, validate_read_only_select
+from .retrieval import ALL_RULE_IDS, run_rule, validate_read_only_select
 from .store import CheckStore
 
-ALLOWED_RULES = {
-    "order_direction_intent",
-    "count_distinct_intent",
-    "count_nullable_column",
-    "cartesian_join",
-}
+ALLOWED_RULES = set(ALL_RULE_IDS)
 
 
 def learn_from_jsonl(
@@ -28,10 +24,15 @@ def learn_from_jsonl(
     check_store: CheckStore,
     api_client: OpenAIClient,
 ) -> tuple[int, int]:
-    """Ask the model to generalize each error and store only validated rule proposals."""
+    """Ask the model to generalize each error and store only validated rule proposals.
+
+    Each example is validated on its own database: an example with
+    `database_id: store_1` uses `store_1.duckdb` from the same folder as
+    `database_path`. Examples without a database_id use `database_path`.
+    """
     learned_count = 0
     rejected_count = 0
-    connection = duckdb.connect(str(database_path), read_only=True)
+    connections: dict[Path, Any] = {}
 
     try:
         with examples_path.open("r", encoding="utf-8-sig") as handle:
@@ -40,13 +41,14 @@ def learn_from_jsonl(
                     continue
 
                 example = _parse_example(line, examples_path, line_number)
-                proposal = api_client.propose_check(example)
+                proposal = api_client.propose_check(_without_labels(example))
                 record = _make_check_record(example, proposal)
 
                 if record is None:
                     rejected_count += 1
                     continue
 
+                connection = _connection_for(example, database_path, connections)
                 if not _check_fires_only_on_the_mistake(record, example, connection):
                     rejected_count += 1
                     continue
@@ -54,9 +56,33 @@ def learn_from_jsonl(
                 check_store.upsert(record)
                 learned_count += 1
     finally:
-        connection.close()
+        for connection in connections.values():
+            connection.close()
 
     return learned_count, rejected_count
+
+
+def _connection_for(
+    example: dict[str, Any],
+    default_path: Path,
+    connections: dict[Path, Any],
+) -> Any:
+    """Open (once) the read-only database that an example belongs to."""
+    path = default_path
+    database_id = example.get("database_id")
+    if database_id:
+        candidate = default_path.parent / f"{database_id}.duckdb"
+        if candidate.is_file():
+            path = candidate
+
+    if path not in connections:
+        connections[path] = duckdb.connect(str(path), read_only=True)
+    return connections[path]
+
+
+def _without_labels(example: dict[str, Any]) -> dict[str, Any]:
+    """Hide the hand-assigned category so the model must infer the rule itself."""
+    return {key: value for key, value in example.items() if key != "error_category"}
 
 
 def _parse_example(line: str, path: Path, line_number: int) -> dict[str, Any]:
@@ -165,8 +191,9 @@ def _check_fires_only_on_the_mistake(
     connection: Any,
 ) -> bool:
     """Require the proposed rule to flag the bad SQL and pass the correction."""
-    incorrect_tree, incorrect_error = validate_read_only_select(example["incorrect_sql"])
-    corrected_tree, corrected_error = validate_read_only_select(example["correct_sql"])
+    tables = get_table_names(connection)
+    incorrect_tree, incorrect_error = validate_read_only_select(example["incorrect_sql"], tables)
+    corrected_tree, corrected_error = validate_read_only_select(example["correct_sql"], tables)
     if incorrect_error or corrected_error:
         return False
 

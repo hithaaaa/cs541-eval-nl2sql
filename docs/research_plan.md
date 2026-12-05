@@ -34,13 +34,13 @@ For each training failure, ask an LLM to propose a generalized check and its con
 
 Allowed check form in the current prototype:
 
-- `static_rule`: deterministic, allowlisted predicate over parsed SQL, the question, and (for NULL-sensitive count checks) database facts. LLM output selects and parameterizes a known implementation; no model-authored code or SQL executes.
+- `static_rule`: deterministic, allowlisted predicate over parsed SQL, the question, and database facts (NULL counts, stored values, date ranges, and row multiplicity after joins). LLM output selects and parameterizes a known implementation; no model-authored code or SQL executes. Diagnostic queries are built by the rule itself from the parsed candidate (e.g. the join fan-out probe re-runs the candidate's FROM/WHERE/GROUP BY with row counts).
 
-Checks state dialect and required tables/columns. Candidate SQL is parsed as one SELECT, restricted to the four known tables, and executed read-only with a short interrupt timeout. Unsupported semantics should be treated as unknown, not proof of correctness. Read-only diagnostic SQL is a later extension once its safety and evaluation contract are specified.
+Checks state dialect and required tables/columns. Candidate SQL is parsed as one SELECT, restricted to the tables of the target database, and executed read-only with a short interrupt timeout. Unsupported semantics should be treated as unknown, not proof of correctness. Read-only diagnostic SQL is a later extension once its safety and evaluation contract are specified.
 
 ## Current local prototype
 
-The first implementation uses Spider 1.0 `concert_singer`, DuckDB, SQLGlot, JSONL memory, and the OpenAI Responses API. Starter mistake pairs are controlled mutations and are admitted only when the selected allowlisted rule fires on the incorrect SQL and not on its correction. Rules currently cover order direction, missing `DISTINCT` in distinct-count questions, counting nullable columns for row-count questions, and implicit joins with no predicate. This provides a runnable loop, not the controlled NL-advice-versus-check experiment described above. API prompts include schema, question, and SQL and are sent to OpenAI for processing.
+The first implementation used Spider 1.0 `concert_singer`; the `feature/expand-system` branch adds `store_1` (11 tables, real NULLs and one-to-many chains). It uses DuckDB, SQLGlot, JSONL memory, and the OpenAI Responses API. Starter mistake pairs are controlled mutations and are admitted only when the selected allowlisted rule fires on the incorrect SQL and not on its correction. Rules cover order direction, missing `DISTINCT` in distinct-count questions, counting nullable columns for row-count questions, implicit joins with no predicate, and (expanded) join fan-out double-counting, incorrect NULL handling, filters stated in the question but missing from SQL, filter values absent from the column, and stale time references. Missing-filter detection compares the question with the candidate, never with gold SQL, so it stays usable at inference time. This provides a runnable loop, not the controlled NL-advice-versus-check experiment described above. API prompts include schema, question, and SQL and are sent to OpenAI for processing.
 
 ## Online evaluation arms
 

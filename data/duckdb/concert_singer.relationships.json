@@ -1,0 +1,8 @@
+{
+  "source": "concert_singer.sqlite",
+  "relationships": [
+    "concert.Stadium_ID = stadium.Stadium_ID",
+    "singer_in_concert.Singer_ID = singer.Singer_ID",
+    "singer_in_concert.concert_ID = concert.concert_ID"
+  ]
+}
