@@ -115,16 +115,6 @@ The model defaults to `gpt-6.2-sol`. Override it with `OPENAI_MODEL` / `OPENAI_B
 - DuckDB is opened **read-only**, and each candidate has a 5-second interrupt timeout.
 - Diagnostic queries are assembled by the rules themselves from the parsed candidate. The LLM never writes code or SQL that runs. A suggested fix is returned for review and is never executed automatically.
 
-## Limitations
-
-- **A clean result is not proof of correctness.** It only means no known check fired.
-- The checks are heuristics with deliberate blind spots. For example:
-  - Numbers written as words are not seen.
-  - Values matched through an id instead of their name are flagged anyway.
-  - NULL rows are only flagged as "should be kept" when the question says so.
-
-  Each limitation is listed in [research-handoff.md](research-handoff.md).
-- The mistake pairs are controlled mutations, not a benchmark. Results across databases should be reported separately, as the research plan describes.
 
 ## Repository map
 
