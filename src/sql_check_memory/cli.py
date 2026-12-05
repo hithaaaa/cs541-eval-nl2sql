@@ -20,17 +20,34 @@ def _project_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def _load_dotenv(path: Path) -> None:
+    """Read KEY=value lines from a .env file into the environment.
+
+    Values already set in the environment win, so a shell variable can
+    override the file. The file is git-ignored; never commit API keys.
+    """
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
 def _get_database_and_store_paths(args: argparse.Namespace) -> tuple[Path, Path]:
     """Choose paths from command-line options or use the project's default paths."""
     root = _project_root()
 
     database_option = getattr(args, "database", None)
     store_option = getattr(args, "store", None)
+    database_id = getattr(args, "database_id", None) or "concert_singer"
 
     if database_option:
         database_path = Path(database_option)
     else:
-        database_path = root / "data" / "duckdb" / "concert_singer.duckdb"
+        database_path = root / "data" / "duckdb" / f"{database_id}.duckdb"
 
     if store_option:
         store_path = Path(store_option)
@@ -88,6 +105,10 @@ def _build_parser() -> argparse.ArgumentParser:
     verify_command.add_argument("--question", required=True)
     verify_command.add_argument("--sql", required=True)
     verify_command.add_argument("--top-k", type=int, default=5)
+    verify_command.add_argument(
+        "--database-id",
+        help="Database name, e.g. concert_singer or store_1 (default: concert_singer).",
+    )
     _add_api_options(verify_command)
 
     ask_command = commands.add_parser(
@@ -98,6 +119,10 @@ def _build_parser() -> argparse.ArgumentParser:
     ask_command.add_argument("--store")
     ask_command.add_argument("--question", required=True)
     ask_command.add_argument("--top-k", type=int, default=5)
+    ask_command.add_argument(
+        "--database-id",
+        help="Database name, e.g. concert_singer or store_1 (default: concert_singer).",
+    )
     _add_api_options(ask_command)
 
     return parser
@@ -105,6 +130,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     """Parse CLI arguments and dispatch to the requested project operation."""
+    _load_dotenv(_project_root() / ".env")
     parser = _build_parser()
     args = parser.parse_args()
     database_path, store_path = _get_database_and_store_paths(args)
@@ -138,6 +164,7 @@ def main() -> None:
         check_store,
         api_client,
         args.top_k,
+        database_id=args.database_id or database_path.stem,
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

@@ -10,11 +10,18 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["duckdb>=1.2,<2", "sqlglot>=26,<29"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
 [project.scripts]
 sql-check-memory = "sql_check_memory.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

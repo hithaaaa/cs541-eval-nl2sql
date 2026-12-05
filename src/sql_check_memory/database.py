@@ -1,15 +1,28 @@
-"""Functions for creating and describing the prototype's DuckDB database."""
+"""Functions for creating and describing the prototype's DuckDB databases."""
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import duckdb
 
+# Used only when a database has no relationships file next to it (older snapshots).
+CONCERT_SINGER_RELATIONSHIPS = [
+    "concert.Stadium_ID = stadium.Stadium_ID",
+    "singer_in_concert.concert_ID = concert.concert_ID",
+    "singer_in_concert.Singer_ID = singer.Singer_ID",
+]
+
 
 def initialize_database(sqlite_path: Path, duckdb_path: Path) -> None:
-    """Copy each table in the read-only SQLite source into a new DuckDB file."""
+    """Copy each table in the read-only SQLite source into a new DuckDB file.
+
+    The foreign keys are saved next to the DuckDB file, because the copied
+    tables do not keep SQLite's constraints.
+    """
     if not sqlite_path.is_file():
         raise FileNotFoundError(f"SQLite source not found: {sqlite_path}")
 
@@ -28,6 +41,55 @@ def initialize_database(sqlite_path: Path, duckdb_path: Path) -> None:
     finally:
         destination.close()
         source.close()
+
+    export_relationships(sqlite_path, duckdb_path)
+
+
+def relationships_path(duckdb_path: Path) -> Path:
+    """Return the JSON file that lists a database's foreign keys."""
+    return duckdb_path.with_suffix(".relationships.json")
+
+
+def export_relationships(sqlite_path: Path, duckdb_path: Path) -> None:
+    """Read SQLite foreign keys and save them as 'child.col = parent.col' strings."""
+    sqlite_uri = f"file:{sqlite_path.resolve().as_posix()}?mode=ro"
+    source = sqlite3.connect(sqlite_uri, uri=True)
+    try:
+        relationships = []
+        for table_name in _get_sqlite_table_names(source):
+            quoted_table = _quote_identifier(table_name)
+            foreign_keys = source.execute(f"PRAGMA foreign_key_list({quoted_table})")
+            for row in foreign_keys.fetchall():
+                parent_table, child_column, parent_column = row[2], row[3], row[4]
+                relationships.append(
+                    f"{table_name}.{child_column} = {parent_table}.{parent_column}"
+                )
+    finally:
+        source.close()
+
+    content = {"source": sqlite_path.name, "relationships": relationships}
+    relationships_path(duckdb_path).write_text(
+        json.dumps(content, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def load_relationships(duckdb_path: Path) -> list[str]:
+    """Return the saved foreign keys, or the built-in concert_singer list."""
+    path = relationships_path(duckdb_path)
+    if not path.is_file():
+        return CONCERT_SINGER_RELATIONSHIPS
+
+    content: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return list(content.get("relationships", []))
+
+
+def get_table_names(connection: Any) -> set[str]:
+    """Return the lower-case names of all tables in an open DuckDB connection."""
+    rows = connection.execute(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
+    ).fetchall()
+    return {row[0].lower() for row in rows}
 
 
 def _get_sqlite_table_names(connection: sqlite3.Connection) -> list[str]:
@@ -154,11 +216,7 @@ def describe_schema(database_path: Path) -> str:
         joined_columns = ", ".join(descriptions)
         table_descriptions.append(f"{table_name}({joined_columns})")
 
-    relationships = [
-        "concert.Stadium_ID = stadium.Stadium_ID",
-        "singer_in_concert.concert_ID = concert.concert_ID",
-        "singer_in_concert.Singer_ID = singer.Singer_ID",
-    ]
+    relationships = load_relationships(database_path)
     table_text = "\n".join(table_descriptions)
     relationship_text = "; ".join(relationships)
     return f"{table_text}\nRelationships: {relationship_text}"

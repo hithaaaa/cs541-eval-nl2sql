@@ -9,8 +9,23 @@ import sqlglot
 from sqlglot import exp
 
 from .models import CheckRecord
+from .rules import EXPANDED_RULES, DatabaseFacts
 
 WORD_PATTERN = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
+
+CONCERT_SINGER_TABLES = {"stadium", "singer", "concert", "singer_in_concert"}
+
+# The four rules from the first milestone live in this file.
+ORIGINAL_RULE_IDS = [
+    "order_direction_intent",
+    "count_distinct_intent",
+    "count_nullable_column",
+    "cartesian_join",
+]
+
+# Every rule a stored check may point to: the original four plus the rules in
+# the `rules` package (join fan-out, NULL handling, filters, values, freshness).
+ALL_RULE_IDS = ORIGINAL_RULE_IDS + list(EXPANDED_RULES)
 
 
 def sql_features(sql: str) -> tuple[set[str], set[str]]:
@@ -107,8 +122,16 @@ def _overlap_score(required: set[str], available: set[str]) -> float:
     return len(required & available) / len(required)
 
 
-def validate_read_only_select(sql: str) -> tuple[exp.Expression | None, str | None]:
-    """Parse one SELECT and reject statements or tables outside this prototype."""
+def validate_read_only_select(
+    sql: str,
+    allowed_tables: set[str] | None = None,
+) -> tuple[exp.Expression | None, str | None]:
+    """Parse one SELECT and reject other statements or tables outside the database.
+
+    `allowed_tables` should come from the open database (see
+    `database.get_table_names`). When it is omitted, the original four
+    concert_singer tables are used so older scripts keep working.
+    """
     try:
         statements = sqlglot.parse(sql, read="duckdb")
     except Exception as exc:
@@ -122,12 +145,7 @@ def validate_read_only_select(sql: str) -> tuple[exp.Expression | None, str | No
     if not isinstance(tree, allowed_query_types):
         return None, "Only one read-only SELECT query is allowed."
 
-    allowed_tables = {
-        "stadium",
-        "singer",
-        "concert",
-        "singer_in_concert",
-    }
+    allowed_tables = set(allowed_tables or CONCERT_SINGER_TABLES)
     for common_table_expression in tree.find_all(exp.CTE):
         allowed_tables.add(common_table_expression.alias_or_name.lower())
 
@@ -137,7 +155,7 @@ def validate_read_only_select(sql: str) -> tuple[exp.Expression | None, str | No
         if table.db or table.catalog:
             return None, "Qualified external schemas are not allowed."
         if table.name.lower() not in allowed_tables:
-            message = f"Unknown table {table.name!r}; only concert_singer tables are allowed."
+            message = f"Unknown table {table.name!r}; it is not in this database."
             return None, message
 
     unsafe_functions = {
@@ -181,6 +199,11 @@ def run_rule(
         return _check_nullable_count(question, tree, connection)
     if rule_id == "cartesian_join":
         return _check_implicit_join(tree)
+
+    expanded_rule = EXPANDED_RULES.get(rule_id)
+    if expanded_rule is not None:
+        facts = DatabaseFacts.for_connection(connection)
+        return expanded_rule(question, tree, facts, parameters)
     return None
 
 

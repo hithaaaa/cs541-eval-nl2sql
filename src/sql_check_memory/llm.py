@@ -9,6 +9,9 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from .retrieval import ALL_RULE_IDS
+from .rules import RULE_DESCRIPTIONS
+
 
 class OpenAIClient:
     """Send prompts to OpenAI and extract the model's text responses."""
@@ -62,11 +65,17 @@ class OpenAIClient:
 
     def propose_check(self, example: dict[str, Any]) -> dict[str, Any]:
         """Ask the model to describe a reusable check for one SQL mistake pair."""
-        instructions = """
+        rule_list = "\n".join(
+            f"- {rule_id}: {RULE_DESCRIPTIONS[rule_id]}" for rule_id in ALL_RULE_IDS
+        )
+        instructions = f"""
 Analyze the incorrect and corrected SQL pair. Propose one reusable check.
 Return the fields required by the JSON schema. Choose only an allowed rule ID.
 Never return executable code or arbitrary SQL. Use rule_id=unknown if none of
 the available checks explains the mistake. Generalize only what the pair supports.
+
+Available rules:
+{rule_list}
 """.strip()
         example_text = json.dumps(example, ensure_ascii=False)
         response_text = self.chat(instructions, example_text, json_mode=True)
@@ -196,13 +205,7 @@ def _proposal_schema() -> dict[str, Any]:
         "properties": {
             "rule_id": {
                 "type": "string",
-                "enum": [
-                    "order_direction_intent",
-                    "count_distinct_intent",
-                    "count_nullable_column",
-                    "cartesian_join",
-                    "unknown",
-                ],
+                "enum": ALL_RULE_IDS + ["unknown"],
             },
             "applicability_terms": {
                 "type": "array",

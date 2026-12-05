@@ -8,7 +8,7 @@
     "id": {"type": "string"},
     "version": {"type": "integer", "minimum": 1},
     "check_type": {"const": "static_rule"},
-    "rule_id": {"enum": ["order_direction_intent", "count_distinct_intent", "count_nullable_column", "cartesian_join"]},
+    "rule_id": {"enum": ["order_direction_intent", "count_distinct_intent", "count_nullable_column", "cartesian_join", "join_fanout_aggregate", "incorrect_null_handling", "missing_question_filter", "invalid_filter_value", "stale_time_reference"]},
     "dialect": {"const": "duckdb"},
     "applicability": {
       "type": "object",

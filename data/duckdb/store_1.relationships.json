@@ -1,0 +1,16 @@
+{
+  "source": "store_1.sqlite",
+  "relationships": [
+    "albums.artist_id = artists.id",
+    "customers.support_rep_id = employees.id",
+    "employees.reports_to = employees.id",
+    "invoice_lines.track_id = tracks.id",
+    "invoice_lines.invoice_id = invoices.id",
+    "invoices.customer_id = customers.id",
+    "playlist_tracks.track_id = tracks.id",
+    "playlist_tracks.playlist_id = playlists.id",
+    "tracks.media_type_id = media_types.id",
+    "tracks.genre_id = genres.id",
+    "tracks.album_id = albums.id"
+  ]
+}

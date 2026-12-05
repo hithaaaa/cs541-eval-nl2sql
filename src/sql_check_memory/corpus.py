@@ -10,7 +10,7 @@ from typing import Any
 import duckdb
 from sqlglot import exp
 
-from .database import describe_schema
+from .database import describe_schema, get_table_names
 from .llm import OpenAIClient
 from .retrieval import validate_read_only_select
 
@@ -99,11 +99,12 @@ def _queries_are_equivalent(
     reference_sql: str,
 ) -> tuple[bool, str]:
     """Compare two safe SELECT queries by their results on the DuckDB snapshot."""
-    candidate_tree, candidate_error = validate_read_only_select(candidate_sql)
+    tables = get_table_names(connection)
+    candidate_tree, candidate_error = validate_read_only_select(candidate_sql, tables)
     if candidate_error:
         return False, f"Candidate rejected: {candidate_error}"
 
-    reference_tree, reference_error = validate_read_only_select(reference_sql)
+    reference_tree, reference_error = validate_read_only_select(reference_sql, tables)
     if reference_error:
         return False, f"Reference rejected: {reference_error}"
 
