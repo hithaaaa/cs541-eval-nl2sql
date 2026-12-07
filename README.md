@@ -83,6 +83,36 @@ sql-check-memory verify --database-id store_1 --store data/memory/expanded_check
 
 The 27 wrong queries were written together with the rules. They show the rules behave as designed, not how often real models make these errors. The false-alarm rows are the fairer test. [research-handoff.md](research-handoff.md) explains how to extend the tests with model-generated SQL.
 
+## Extra credit: refining checks from feedback
+
+A check that fires on correct SQL costs trust. This branch (`extra-credit`) adds a feedback loop. It runs the check memory over labeled queries, sees which checks raised false alarms, and narrows those checks' applicability conditions. The refined checks are then tested on questions they have never seen.
+
+**What was added**
+
+- **Refinable applicability.** Besides database, tables, columns and terms, a check can now carry three conditions. Retrieval honours them, and can also skip checks below a confidence threshold.
+  - `exclude_terms`: skip when the question contains a phrase, e.g. "at least".
+  - `exclude_sql_features`: skip when the SQL has a feature, e.g. a subquery.
+  - `require_sql_features`: apply only when the SQL has a feature, e.g. ORDER BY.
+- **A deterministic refiner** (`src/sql_check_memory/refinement/refine.py`, CLI `sql-check-memory refine`). It greedily adds the condition that removes the most false alarms. A condition is accepted only if it removes false alarms from at least two different questions and loses fewer than half as many detections as the false alarms it removes. Each condition is recorded in the check's provenance, with the evidence that justified it. The check's confidence becomes its measured precision.
+- **A labeled query set** (`scripts/build_refinement_dataset.py`, 1,036 queries). It covers all 157 Spider questions for both databases plus the repo's own questions. Queries come from gold SQL, saved model outputs, earlier evaluations, and 13 automatic mutation operators (`refinement/mutations.py`). Each query has two labels: by execution, and a stricter one that also marks meaning-changing edits wrong when they happen to return the right rows. Questions that share a gold query stay together, and the groups are split into feedback and test.
+- **The experiment** (`scripts/run_refinement_experiment.py`). Original vs refined vs refined-plus-deactivation, scored under both labels on held-out questions. It reports paired bootstrap 95% intervals, 5-fold cross-validation and a sensitivity grid. Results are in `data/runs/refinement/report.md`, and the refined memory in `data/memory/refined_checks.jsonl`.
+
+**What we found** (details in [docs/refinement_findings.md](docs/refinement_findings.md))
+
+| Held-out questions | Precision | Recall | F1 | False-alarm rate | Answer accuracy* |
+|---|---|---|---|---|---|
+| Original checks | 68.0 | 51.1 | 58.4 | 27.4 | 56.6 |
+| Refined checks | 71.5 | 50.8 | 59.4 | 23.0 | 57.8 |
+| Change (95% CI) | +3.5 [+0.4, +8.9] | −0.4 [−1.4, 0.0] | +1.0 [−0.2, +2.8] | −4.3 [−10.9, −0.5] | +1.2 [+0.1, +3.4] |
+
+*Correct answers among the queries the verifier lets through.
+
+- **Refinement helps, modestly.** False alarms drop and detection barely changes, and 5-fold cross-validation agrees. F1 is flat: refinement trades a little recall for precision.
+- **Structural conditions generalize; wording conditions don't.** The gain on new questions came from one condition: the sort-direction check now skips queries with a subquery, because it only reads the outer ORDER BY. Conditions on words memorized names, such as one customer's surname, and changed from fold to fold.
+- **Most "false alarms" were right.** Execution labels call a query correct whenever it returns the gold rows, even when it dropped a stated condition that happened not to matter on this snapshot. 41 of the 53 remaining false alarms are such lucky-but-wrong queries. Refining on these labels teaches checks to ignore real mistakes, so feedback needs meaning-aware labels or human review first.
+
+The OpenAI API was unreachable from this environment, so no new checks were learned by the model. The refiner itself does not use a model, and it applies unchanged to model-learned checks.
+
 ## Running it
 
 Python 3.11+. From the repository root (PowerShell shown; use `source .venv/bin/activate` on macOS/Linux):
@@ -93,8 +123,10 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 copy .env.example .env          # add OPENAI_API_KEY (only needed for ask / learn / repair)
 
-pytest                                           # 38 tests
+pytest                                           # 49 tests
 python scripts/evaluate_expanded_detection.py    # per-rule caught / missed / false alarms
+python scripts/build_refinement_dataset.py       # labeled queries for the refinement study
+python scripts/run_refinement_experiment.py      # original vs refined checks (about 1 minute)
 
 sql-check-memory verify --database-id store_1 --store data/memory/expanded_checks.jsonl --question "..." --sql "..."
 sql-check-memory ask    --database-id store_1 --store data/memory/expanded_checks.jsonl --question "..."
@@ -104,6 +136,7 @@ sql-check-memory learn  --examples data/examples/expanded_mistakes.jsonl
 - `verify` checks SQL you supply.
 - `ask` has the model write the SQL first.
 - `learn` turns mistake pairs into stored checks.
+- `refine --store X --feedback data/refinement/candidates.jsonl --output Y` narrows checks using labeled feedback (no API).
 - `collect` asks the model to answer seed questions and keeps the answers that are wrong.
 - `init-db --source X.sqlite --database data/duckdb/X.duckdb` adds a database.
 
@@ -122,11 +155,15 @@ The model defaults to `gpt-6.2-sol`. Override it with `OPENAI_MODEL` / `OPENAI_B
 src/sql_check_memory/   cli, retrieval (sandbox + original 4 rules), verification, learning, llm, database
 src/sql_check_memory/rules/   expanded rules: join_fanout, null_handling, missing_filter,
                               accepted_values, freshness, plus facts.py and sql_helpers.py
+src/sql_check_memory/refinement/   feedback refinement: features, mutations, feedback, refine, metrics
 data/duckdb/            concert_singer.duckdb, store_1.duckdb (+ relationships.json)
 data/examples/          questions, gold SQL, mistake pairs, correct-query probes
-data/memory/            stored checks (expanded_checks.jsonl = seed checks)
+data/memory/            stored checks (expanded_checks.jsonl = seed checks;
+                        original_checks.jsonl / refined_checks.jsonl = refinement study)
+data/refinement/        labeled query set for the refinement study
+data/raw/spider_questions/   Spider questions for both databases (with attribution)
 data/runs/              baseline outputs and evaluation results
 scripts/                evaluation and baseline runners
-tests/                  pytest suite for the expanded rules
-docs/                   research plan, check JSON schema
+tests/                  pytest suite for the expanded rules and refinement
+docs/                   research plan, check JSON schema, refinement findings
 ```

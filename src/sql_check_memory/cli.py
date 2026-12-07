@@ -96,6 +96,18 @@ def _build_parser() -> argparse.ArgumentParser:
     learn_command.add_argument("--examples")
     _add_api_options(learn_command)
 
+    refine_command = commands.add_parser(
+        "refine",
+        help="Add applicability conditions to checks from labeled feedback (no API).",
+    )
+    refine_command.add_argument("--store", help="Checks to refine (JSONL).")
+    refine_command.add_argument("--feedback", required=True, help="Labeled candidates JSONL.")
+    refine_command.add_argument("--split", default="feedback", help="Use only rows with this split.")
+    refine_command.add_argument("--label", default="correct", help="correct or strict_correct.")
+    refine_command.add_argument("--output", required=True, help="Where to write refined checks.")
+    refine_command.add_argument("--min-groups", type=int, default=2)
+    refine_command.add_argument("--detection-cost", type=float, default=2.0)
+
     verify_command = commands.add_parser(
         "verify",
         help="Retrieve and run checks against a supplied SQL query.",
@@ -147,6 +159,10 @@ def main() -> None:
 
     if args.command == "collect":
         _collect_errors(args, database_path)
+        return
+
+    if args.command == "refine":
+        _refine_checks(args, store_path)
         return
 
     api_client = OpenAIClient(args.base_url, args.model)
@@ -201,6 +217,46 @@ def _collect_errors(args: argparse.Namespace, database_path: Path) -> None:
         f"Collected {error_count} incorrect candidate(s); "
         f"{correct_count} matched the reference. Saved to: {output_path}"
     )
+
+
+def _refine_checks(args: argparse.Namespace, store_path: Path) -> None:
+    """Refine stored checks from labeled feedback and save them with a change log."""
+    import duckdb
+
+    from .refinement.feedback import collect_feedback
+    from .refinement.refine import refine_checks
+
+    rows = [
+        json.loads(line)
+        for line in Path(args.feedback).read_text(encoding="utf-8-sig").splitlines()
+        if line.strip()
+    ]
+    rows = [row for row in rows if not args.split or row.get("split") == args.split]
+    database_folder = _project_root() / "data" / "duckdb"
+    connections = {
+        database_id: duckdb.connect(str(database_folder / f"{database_id}.duckdb"), read_only=True)
+        for database_id in {row["database_id"] for row in rows}
+    }
+
+    checks = CheckStore(store_path).load()
+    feedback = collect_feedback(checks, rows, connections, label_key=args.label)
+    refined, log = refine_checks(checks, feedback, args.min_groups, args.detection_cost)
+
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", encoding="utf-8", newline="\n") as handle:
+        for check in refined:
+            handle.write(json.dumps(check.to_dict(), ensure_ascii=False, sort_keys=True) + "\n")
+
+    for entry in log:
+        before, after = entry["feedback_before"], entry["feedback_after"]
+        print(
+            f"{entry['check_id']}: false alarms {before['false_alarms']} -> {after['false_alarms']}, "
+            f"detections {before['detections']} -> {after['detections']}"
+        )
+        for item in entry["conditions"]:
+            print(f"    + {item['condition']}")
+    print(f"Refined checks written to {output}")
 
 
 def _learn_checks(
