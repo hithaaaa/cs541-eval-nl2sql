@@ -18,7 +18,10 @@
         "database_ids": {"type": "array", "items": {"type": "string"}},
         "terms": {"type": "array", "items": {"type": "string"}},
         "tables": {"type": "array", "items": {"type": "string"}},
-        "columns": {"type": "array", "items": {"type": "string"}}
+        "columns": {"type": "array", "items": {"type": "string"}},
+        "exclude_terms": {"type": "array", "items": {"type": "string"}, "description": "Added by refinement: skip when the question contains any of these phrases."},
+        "exclude_sql_features": {"type": "array", "items": {"type": "string"}, "description": "Added by refinement: skip when the query has any of these features (refinement/features.py)."},
+        "require_sql_features": {"type": "array", "items": {"type": "string"}, "description": "Added by refinement: apply only when the query has all of these features."}
       },
       "additionalProperties": false
     },
@@ -26,6 +29,6 @@
     "explanation": {"type": "string"},
     "suggested_correction": {"type": "string"},
     "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-    "provenance": {"type": "object", "required": ["source_example_ids", "created_by", "validation_summary"], "properties": {"source_example_ids": {"type": "array", "items": {"type": "string"}}, "created_by": {"type": "string"}, "validation_summary": {"type": "string"}}, "additionalProperties": false}
+    "provenance": {"type": "object", "required": ["source_example_ids", "created_by", "validation_summary"], "properties": {"source_example_ids": {"type": "array", "items": {"type": "string"}}, "created_by": {"type": "string"}, "validation_summary": {"type": "string"}, "refinement": {"type": "array", "items": {"type": "object"}, "description": "Feedback refinements: conditions added and feedback counts before/after."}}, "additionalProperties": false}
   }
 }

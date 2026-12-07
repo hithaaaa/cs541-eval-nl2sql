@@ -1,0 +1,369 @@
+{
+  "execution_labels": [
+    {
+      "check_id": "check-7e78b422adef",
+      "rule_id": "order_direction_intent",
+      "feedback_before": {
+        "detections": 1,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 1,
+        "false_alarms": 0
+      },
+      "confidence": 0.667
+    },
+    {
+      "check_id": "check-edfe45d5ec63",
+      "rule_id": "count_distinct_intent",
+      "feedback_before": {
+        "detections": 2,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 2,
+        "false_alarms": 0
+      },
+      "confidence": 0.75
+    },
+    {
+      "check_id": "seed-cartesian_join",
+      "rule_id": "cartesian_join",
+      "feedback_before": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "confidence": 0.8
+    },
+    {
+      "check_id": "seed-count_distinct_intent",
+      "rule_id": "count_distinct_intent",
+      "feedback_before": {
+        "detections": 4,
+        "false_alarms": 1
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 4,
+        "false_alarms": 1
+      },
+      "confidence": 0.714
+    },
+    {
+      "check_id": "seed-count_nullable_column",
+      "rule_id": "count_nullable_column",
+      "feedback_before": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "confidence": 0.8
+    },
+    {
+      "check_id": "seed-incorrect_null_handling",
+      "rule_id": "incorrect_null_handling",
+      "feedback_before": {
+        "detections": 6,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 6,
+        "false_alarms": 0
+      },
+      "confidence": 0.875
+    },
+    {
+      "check_id": "seed-invalid_filter_value",
+      "rule_id": "invalid_filter_value",
+      "feedback_before": {
+        "detections": 57,
+        "false_alarms": 4
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 57,
+        "false_alarms": 4
+      },
+      "confidence": 0.921
+    },
+    {
+      "check_id": "seed-join_fanout_aggregate",
+      "rule_id": "join_fanout_aggregate",
+      "feedback_before": {
+        "detections": 34,
+        "false_alarms": 7
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 34,
+        "false_alarms": 7
+      },
+      "confidence": 0.814
+    },
+    {
+      "check_id": "seed-missing_question_filter",
+      "rule_id": "missing_question_filter",
+      "feedback_before": {
+        "detections": 45,
+        "false_alarms": 27
+      },
+      "conditions": [
+        {
+          "condition": "skip if the question contains '2014 or'",
+          "kind": "exclude_term",
+          "value": "2014 or",
+          "false_alarms_removed": 3,
+          "detections_lost": 0,
+          "groups": 2,
+          "example_questions": [
+            "How many concerts are there in year 2014 or 2015?",
+            "How many concerts occurred in 2014 or 2015?",
+            "Show the stadium name and capacity with most number of concerts in year 2014 or after."
+          ]
+        },
+        {
+          "condition": "skip if the question contains 'customer'",
+          "kind": "exclude_term",
+          "value": "customer",
+          "false_alarms_removed": 7,
+          "detections_lost": 3,
+          "groups": 3,
+          "example_questions": [
+            "Eduardo Martins is a customer at which company?",
+            "List all tracks bought by customer Daan Peeters.",
+            "What is the company where Eduardo Martins is a customer?"
+          ]
+        }
+      ],
+      "feedback_after": {
+        "detections": 42,
+        "false_alarms": 17
+      },
+      "confidence": 0.705
+    },
+    {
+      "check_id": "seed-order_direction_intent",
+      "rule_id": "order_direction_intent",
+      "feedback_before": {
+        "detections": 25,
+        "false_alarms": 15
+      },
+      "conditions": [
+        {
+          "condition": "skip if the SQL has 'subquery'",
+          "kind": "exclude_sql_feature",
+          "value": "subquery",
+          "false_alarms_removed": 4,
+          "detections_lost": 0,
+          "groups": 3,
+          "example_questions": [
+            "Show the name and the release year of the song by the youngest singer.",
+            "What is the average age of singers who performed in at least one concert?",
+            "What song did the youngest singer release, and in what year?"
+          ]
+        }
+      ],
+      "feedback_after": {
+        "detections": 25,
+        "false_alarms": 11
+      },
+      "confidence": 0.684
+    },
+    {
+      "check_id": "seed-stale_time_reference",
+      "rule_id": "stale_time_reference",
+      "feedback_before": {
+        "detections": 4,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 4,
+        "false_alarms": 0
+      },
+      "confidence": 0.833
+    }
+  ],
+  "strict_labels": [
+    {
+      "check_id": "check-7e78b422adef",
+      "rule_id": "order_direction_intent",
+      "feedback_before": {
+        "detections": 1,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 1,
+        "false_alarms": 0
+      },
+      "confidence": 0.667
+    },
+    {
+      "check_id": "check-edfe45d5ec63",
+      "rule_id": "count_distinct_intent",
+      "feedback_before": {
+        "detections": 2,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 2,
+        "false_alarms": 0
+      },
+      "confidence": 0.75
+    },
+    {
+      "check_id": "seed-cartesian_join",
+      "rule_id": "cartesian_join",
+      "feedback_before": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "confidence": 0.8
+    },
+    {
+      "check_id": "seed-count_distinct_intent",
+      "rule_id": "count_distinct_intent",
+      "feedback_before": {
+        "detections": 5,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 5,
+        "false_alarms": 0
+      },
+      "confidence": 0.857
+    },
+    {
+      "check_id": "seed-count_nullable_column",
+      "rule_id": "count_nullable_column",
+      "feedback_before": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 0,
+        "false_alarms": 0
+      },
+      "confidence": 0.8
+    },
+    {
+      "check_id": "seed-incorrect_null_handling",
+      "rule_id": "incorrect_null_handling",
+      "feedback_before": {
+        "detections": 6,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 6,
+        "false_alarms": 0
+      },
+      "confidence": 0.875
+    },
+    {
+      "check_id": "seed-invalid_filter_value",
+      "rule_id": "invalid_filter_value",
+      "feedback_before": {
+        "detections": 61,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 61,
+        "false_alarms": 0
+      },
+      "confidence": 0.984
+    },
+    {
+      "check_id": "seed-join_fanout_aggregate",
+      "rule_id": "join_fanout_aggregate",
+      "feedback_before": {
+        "detections": 35,
+        "false_alarms": 6
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 35,
+        "false_alarms": 6
+      },
+      "confidence": 0.837
+    },
+    {
+      "check_id": "seed-missing_question_filter",
+      "rule_id": "missing_question_filter",
+      "feedback_before": {
+        "detections": 72,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 72,
+        "false_alarms": 0
+      },
+      "confidence": 0.986
+    },
+    {
+      "check_id": "seed-order_direction_intent",
+      "rule_id": "order_direction_intent",
+      "feedback_before": {
+        "detections": 27,
+        "false_alarms": 13
+      },
+      "conditions": [
+        {
+          "condition": "skip if the SQL has 'subquery'",
+          "kind": "exclude_sql_feature",
+          "value": "subquery",
+          "false_alarms_removed": 4,
+          "detections_lost": 0,
+          "groups": 3,
+          "example_questions": [
+            "Show the name and the release year of the song by the youngest singer.",
+            "What is the average age of singers who performed in at least one concert?",
+            "What song did the youngest singer release, and in what year?"
+          ]
+        }
+      ],
+      "feedback_after": {
+        "detections": 27,
+        "false_alarms": 9
+      },
+      "confidence": 0.737
+    },
+    {
+      "check_id": "seed-stale_time_reference",
+      "rule_id": "stale_time_reference",
+      "feedback_before": {
+        "detections": 4,
+        "false_alarms": 0
+      },
+      "conditions": [],
+      "feedback_after": {
+        "detections": 4,
+        "false_alarms": 0
+      },
+      "confidence": 0.833
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "description": "All Spider 1.0 questions for the concert_singer (dev split, 45) and store_1 (train split, 112) databases. Questions are the original Spider text; SQL is the Oracle-dialect conversion published by Oracle and is converted back to DuckDB by scripts/build_refinement_dataset.py.",
+  "original_dataset": "Spider 1.0, Yu et al. 2018, https://yale-lily.github.io/spider (CC BY-SA 4.0)",
+  "copied_from": "https://github.com/oracle-samples/spider (data/spider_dev_pairs.jsonl, data/spider_train_spider_pairs.jsonl), Universal Permissive License v1.0",
+  "retrieved": "2026-12-06",
+  "rows": 157
+}

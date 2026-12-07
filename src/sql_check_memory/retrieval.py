@@ -9,6 +9,8 @@ import sqlglot
 from sqlglot import exp
 
 from .models import CheckRecord
+from .refinement.features import has_term
+from .refinement.features import sql_features as shape_features
 from .rules import EXPANDED_RULES, DatabaseFacts
 
 WORD_PATTERN = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
@@ -53,18 +55,29 @@ def retrieve(
     database_id: str,
     checks: list[CheckRecord],
     top_k: int = 5,
+    min_confidence: float = 0.0,
 ) -> list[CheckRecord]:
-    """Rank stored checks by database, question terms, tables, and columns."""
+    """Rank stored checks by database, question terms, tables, and columns.
+
+    Checks refined from feedback may also carry exclusion conditions (see
+    `_excluded_by_refinement`), and checks whose confidence is below
+    `min_confidence` are skipped. The defaults keep the original behaviour.
+    """
     # Pad token boundaries so a phrase matches complete, adjacent words.
     texts = [
         " " + " ".join(WORD_PATTERN.findall(value.lower())) + " "
         for value in (question, sql)
     ]
     query_tables, query_columns = sql_features(sql)
+    query_shape = _query_shape(sql)
     ranked_checks: list[tuple[float, CheckRecord]] = []
 
     for check in checks:
+        if check.confidence < min_confidence:
+            continue
         applicability = check.applicability
+        if _excluded_by_refinement(applicability, question, query_shape):
+            continue
         allowed_databases = {
             str(value).lower()
             for value in applicability.get("database_ids", [])
@@ -106,6 +119,33 @@ def retrieve(
     ranked_checks.sort(key=lambda item: (-item[0], item[1].id))
     selected = ranked_checks[: max(0, top_k)]
     return [check for _, check in selected]
+
+
+def _query_shape(sql: str) -> set[str]:
+    """Return the clause/aggregate/table features used by refinement conditions."""
+    try:
+        return shape_features(sqlglot.parse_one(sql, read="duckdb"))
+    except Exception:
+        return set()
+
+
+def _excluded_by_refinement(
+    applicability: dict[str, Any],
+    question: str,
+    query_shape: set[str],
+) -> bool:
+    """Apply the conditions that feedback-based refinement may add to a check.
+
+    - exclude_terms:        skip when the question contains any of these phrases
+    - exclude_sql_features: skip when the query has any of these features
+    - require_sql_features: skip unless the query has all of these features
+    """
+    if any(has_term(question, term) for term in applicability.get("exclude_terms", [])):
+        return True
+    if query_shape & set(applicability.get("exclude_sql_features", [])):
+        return True
+    required = set(applicability.get("require_sql_features", []))
+    return not required <= query_shape
 
 
 def _features_match(required: set[str], available: set[str]) -> bool:
