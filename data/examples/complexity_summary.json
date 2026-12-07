@@ -1,0 +1,62 @@
+{
+  "rubric_version": "v1",
+  "total_queries": 67,
+  "tier_counts": {
+    "T1_simple": 33,
+    "T2_moderate": 20,
+    "T3_complex": 13,
+    "T4_very_complex": 1
+  },
+  "tier_counts_by_database": {
+    "concert_singer": {
+      "T1_simple": 18,
+      "T2_moderate": 14,
+      "T3_complex": 9,
+      "T4_very_complex": 1
+    },
+    "store_1": {
+      "T1_simple": 15,
+      "T2_moderate": 6,
+      "T3_complex": 4,
+      "T4_very_complex": 0
+    }
+  },
+  "feature_totals": {
+    "num_tables": 105,
+    "join_count": 39,
+    "nested_query_count": 6,
+    "nesting_depth": 6,
+    "subquery_expressions": 6,
+    "aggregate_count": 43,
+    "distinct_aggregate_count": 12,
+    "has_group_by": 22,
+    "has_having": 5,
+    "has_order_by": 19,
+    "has_limit": 13,
+    "set_op_count": 2,
+    "window_fn_count": 1,
+    "cte_count": 2,
+    "where_predicate_count": 37,
+    "has_like": 1,
+    "has_case": 0
+  },
+  "queries_with_feature": {
+    "num_tables": 67,
+    "join_count": 28,
+    "nested_query_count": 6,
+    "nesting_depth": 6,
+    "subquery_expressions": 6,
+    "aggregate_count": 33,
+    "distinct_aggregate_count": 10,
+    "has_group_by": 22,
+    "has_having": 5,
+    "has_order_by": 19,
+    "has_limit": 13,
+    "set_op_count": 2,
+    "window_fn_count": 1,
+    "cte_count": 2,
+    "where_predicate_count": 27,
+    "has_like": 1,
+    "has_case": 0
+  }
+}
